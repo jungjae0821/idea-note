@@ -55,3 +55,6 @@ next-env.d.ts
 /.codex/
 /outputs/
 /work/
+
+# Independent frontend repository; not part of this backend checkout.
+/frontend/

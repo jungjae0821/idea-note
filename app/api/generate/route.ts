@@ -1,8 +1,8 @@
 import { generateIdea, IdeaError } from "../../../lib/idea";
+import { isAppOrigin } from "../../../lib/request-origin";
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (!isAppOrigin(request))
     return Response.json(
       { error: "FORBIDDEN", message: "이 앱에서 요청해주세요." },
       { status: 403, headers },

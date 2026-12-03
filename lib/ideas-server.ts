@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { ideas } from "../db/schema";
 import { IdeaError, type IdeaRecord } from "./idea";
+import { isAppOrigin } from "./request-origin";
 import {
   CLIENT_HEADER,
   encodeCursor,
@@ -28,8 +29,7 @@ export function errorResponse(e: unknown) {
 
 // 다른 사이트에서 이 API를 대신 호출하지 못하게 막고 브라우저 ID를 꺼낸다.
 export function guard(request: Request): string {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (!isAppOrigin(request))
     throw new IdeaError("FORBIDDEN", "이 앱에서 요청해주세요.", 403);
   return parseClientId(request.headers.get(CLIENT_HEADER));
 }

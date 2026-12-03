@@ -27,7 +27,23 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:ci
+      - name: Upload test report
+        id: test-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Show test report
+        if: always()
+        env:
+          REPORT_URL: ${{ steps.test-report.outputs.artifact-url }}
+        run: python3 scripts/ci-test-summary.py
 
   publish:
     name: Push dev image to Registry
@@ -63,7 +79,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker build --tag "$CONTAINER_IMAGE" --tag "$IMAGE_REPOSITORY:latest" .
+          prefix="$REGISTRY_NAMESPACE"
+          if [[ "$prefix" == team ]]; then prefix=example; fi
+          docker build --build-arg "FRONTEND_BASE=/$prefix/" --tag "$CONTAINER_IMAGE" --tag "$IMAGE_REPOSITORY:latest" .
+          docker run --detach --name team-app-check --publish 127.0.0.1:18080:8080 "$CONTAINER_IMAGE"
+          trap 'docker rm -f team-app-check >/dev/null' EXIT
+          curl --silent --show-error --fail --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:18080/common/health | jq -e '.status == "ok" and .database == "up"'
+          page=$(curl --silent --show-error --fail http://127.0.0.1:18080/)
+          asset=$(sed -nE "s|.*src=\"/$prefix(/assets/[^\"]+[.]js)\".*|\1|p" <<< "$page")
+          test -n "$asset"
+          curl --silent --show-error --fail "http://127.0.0.1:18080$asset" --output /dev/null
+          curl --silent --show-error --header 'Origin: https://daelim.minq.live' \
+            --header 'Content-Type: application/json' \
+            --data '{"categoryId":"project","topic":"Deployment check"}' http://127.0.0.1:18080/api/generate |
+            jq -e '.error == "MODEL_NOT_READY"'
           docker push "$CONTAINER_IMAGE"
           docker push "$IMAGE_REPOSITORY:latest"
       - name: Show image location

@@ -1,3 +1,13 @@
+FROM node:22-bookworm AS frontend
+ARG FRONTEND_BASE=/
+ARG FRONTEND_REVISION=983fe95f27619cf71a9910e5164d4f8721b070db
+WORKDIR /frontend
+RUN git init --quiet \
+    && git fetch --quiet --depth=1 https://github.com/jungjae0821/idea-note-frontend.git "$FRONTEND_REVISION" \
+    && git checkout --quiet --detach FETCH_HEAD
+RUN npm ci --no-audit --no-fund \
+    && VITE_BASE_PATH="$FRONTEND_BASE" npm run build
+
 FROM node:22-bookworm-slim
 
 WORKDIR /app
@@ -7,9 +17,10 @@ RUN npm ci --include=dev --no-audit --no-fund
 
 COPY . .
 RUN npm run build
+COPY --from=frontend /frontend/dist/ ./dist/client/
 
 # 수업 배포 서버(Spring 기준)는 컨테이너의 8080 포트를 본다. SERVER_PORT/PORT가 주어지면 그 값을 쓴다.
 EXPOSE 8080
 
 # Pass the container hostname into the Worker; in Kubernetes this is the Pod name.
-CMD ["sh", "-c", "exec node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 0.0.0.0 --port \"${SERVER_PORT:-${PORT:-8080}}\" --var \"DEPLOY_POD:${HOSTNAME:-local}\" --inspector-port 0"]
+CMD ["sh", "-c", "exec node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 0.0.0.0 --port \"${SERVER_PORT:-${PORT:-8080}}\" --var \"DEPLOY_POD:${HOSTNAME:-local}\" --var \"PUBLIC_APP_ORIGIN:${PUBLIC_APP_ORIGIN:-https://daelim.minq.live}\" --inspector-port 0"]
