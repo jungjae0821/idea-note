@@ -37,7 +37,23 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:ci
+      - name: Upload test report
+        id: test-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Show test report
+        if: always()
+        env:
+          REPORT_URL: ${{ steps.test-report.outputs.artifact-url }}
+        run: python3 scripts/ci-test-summary.py
 
   build_and_push:
     name: Build and Push Docker Image
