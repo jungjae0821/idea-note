@@ -18,6 +18,9 @@ RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 RUN npm run build
 COPY --from=frontend /frontend/dist/ ./dist/client/
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 # 수업 배포 서버(Spring 기준)는 컨테이너의 8080 포트를 본다. SERVER_PORT/PORT가 주어지면 그 값을 쓴다.
 EXPOSE 8080

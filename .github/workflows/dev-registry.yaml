@@ -93,6 +93,10 @@ jobs:
             --header 'Content-Type: application/json' \
             --data '{"categoryId":"project","topic":"Deployment check"}' http://127.0.0.1:18080/api/generate |
             jq -e '.error == "MODEL_NOT_READY"'
+          curl --silent --show-error --max-time 65 --header 'Origin: https://daelim.minq.live' \
+            --header 'Content-Type: application/json' --header 'x-gemini-key: deliberately-invalid-test-value' \
+            --data '{"categoryId":"project","topic":"Gemini connectivity check"}' http://127.0.0.1:18080/api/generate |
+            jq -e '.error == "INVALID_KEY"'
           docker push "$CONTAINER_IMAGE"
           docker push "$IMAGE_REPOSITORY:latest"
       - name: Show image location
