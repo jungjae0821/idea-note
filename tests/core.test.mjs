@@ -87,9 +87,48 @@ test("무료 한도·키 오류·서비스 오류를 구분한다", async () => 
     [503, "GENERATION_FAILED"],
   ])
     await assert.rejects(
-      generateIdea(input, "test-key", async () => new Response("", { status })),
+      generateIdea(
+        input,
+        "test-key",
+        async () => new Response("", { status }),
+        async () => {},
+      ),
       { code },
     );
+});
+test("Gemini 일시 오류(503)는 짧게 다시 시도해 성공을 돌려준다", async () => {
+  let calls = 0;
+  const waits = [];
+  const ok = good();
+  const record = await generateIdea(
+    input,
+    "test-key",
+    async (url, init) => {
+      calls++;
+      return calls < 3 ? new Response("busy", { status: 503 }) : ok(url, init);
+    },
+    async (ms) => waits.push(ms),
+  );
+  assert.equal(calls, 3);
+  assert.deepEqual(waits, [700, 1800]);
+  assert.equal(record.title, "틈새 캠퍼스");
+});
+test("키 오류·한도 초과는 다시 시도하지 않는다", async () => {
+  for (const status of [400, 429]) {
+    let calls = 0;
+    await assert.rejects(
+      generateIdea(
+        input,
+        "test-key",
+        async () => {
+          calls++;
+          return new Response("", { status });
+        },
+        async () => {},
+      ),
+    );
+    assert.equal(calls, 1);
+  }
 });
 test("네트워크 실패는 재시도 가능한 연결 오류다", async () => {
   await assert.rejects(
