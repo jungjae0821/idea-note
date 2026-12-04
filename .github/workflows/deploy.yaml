@@ -21,9 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: ap-southeast-2
-  ECR_REGISTRY: 950177940921.dkr.ecr.ap-southeast-2.amazonaws.com
-  ECR_REPOSITORY: idea-support-server8
+  REGISTRY_HOST: docker.minq.live
+  REGISTRY_NAMESPACE: team8
+  IMAGE_NAME: idea-support-server
 
 jobs:
   test:
@@ -51,30 +51,35 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Log in to Amazon ECR
+      - name: Log in to classroom registry
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
         run: |
-          aws ecr get-login-password --region $AWS_REGION \
-            | docker login --username AWS --password-stdin $ECR_REGISTRY
+          set -euo pipefail
+          test -n "$REGISTRY_USER"
+          test -n "$REGISTRY_PASSWORD"
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY_HOST" \
+            --username "$REGISTRY_USER" --password-stdin
 
       - name: Build and Push Image
         env:
-          CONTAINER_IMAGE: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main-${{ github.sha }}
+          MAIN_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main
         run: |
-          docker build -t $CONTAINER_IMAGE .
-          docker push $CONTAINER_IMAGE
+          set -euo pipefail
+          docker build -t "$CONTAINER_IMAGE" -t "$MAIN_IMAGE" .
+          docker push "$CONTAINER_IMAGE"
+          docker push "$MAIN_IMAGE"
 
       - name: Record deployed image digest in Git
+        env:
+          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main-${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag=latest --region "$AWS_REGION" --query 'imageDetails[0].imageDigest' --output text)
+          image_ref=$(docker image inspect "$CONTAINER_IMAGE" --format '{{index .RepoDigests 0}}')
+          digest="${image_ref##*@}"
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           export DEPLOY_DIGEST="$digest"
           python3 - <<'PY'

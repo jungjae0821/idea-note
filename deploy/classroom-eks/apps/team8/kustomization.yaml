@@ -4,5 +4,5 @@ namespace: team8
 resources:
   - app.yaml
 images:
-  - name: 950177940921.dkr.ecr.ap-southeast-2.amazonaws.com/idea-support-server8
+  - name: docker.minq.live/team8/idea-support-server
     digest: sha256:0ff227afcba18ce3c9cf4b71e7b1cbbfe30b9ba66c40920dc03f0976c7f4a08b
