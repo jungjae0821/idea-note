@@ -13,7 +13,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/core.test.mjs",
+    "test": "node --experimental-strip-types --test tests/core.test.mjs tests/ideas-db.test.mjs",
     "test:ci": "node scripts/test-ci.mjs"
   },
   "dependencies": {

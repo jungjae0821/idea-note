@@ -47,4 +47,18 @@ npm.cmd run build
 
 백엔드를 로컬에서 실행하면 /는 API 식별 JSON을 반환합니다. 배포 이미지 빌드는 [프론트 저장소](https://github.com/jungjae0821/idea-note-frontend)의 Dockerfile에 지정한 커밋을 별도 단계에서 빌드하고 정적 파일을 Worker의 공개 자산 디렉터리에 복사합니다. 개발 배포는 /team8/ 주소에서 화면과 API를 같은 출처로 제공합니다. /api와 /common 경로는 백엔드가 처리합니다.
 
-기술: Vinext/Vite, Cloudflare Worker 호환 런타임, Drizzle, D1(SQLite). 컨테이너 실행은 .wrangler/state에 데이터를 보관하며 team8 EKS에서 PVC를 연결합니다. 프론트는 React/Vite 정적 사이트로 따로 빌드·배포합니다.
+## 교실 main 배포
+
+main에 push하면 GitHub Actions가 테스트 후 `docker.minq.live/team8/idea-support-server`에 이미지를 올리고 digest를 커밋합니다. Argo CD가 이 커밋을 classroom-main 클러스터의 `team8` 네임스페이스에 반영합니다.
+
+- GitHub Actions 시크릿: `REGISTRY_USER`, `REGISTRY_PASSWORD`
+- 이미지의 화면 기본 경로: `/`
+- 외부 공개 주소는 없습니다. `https://daelim.minq.live/main/`은 이 앱이 아니라 교실 공용 Spring 앱이 응답합니다.
+
+확인할 때는 Service를 로컬 포트로 연결한 뒤 http://127.0.0.1:8080 을 엽니다.
+
+```powershell
+kubectl --context classroom-team8 port-forward -n team8 service/idea-note 8080:8080
+```
+
+기술: Vinext/Vite, Cloudflare Worker 호환 런타임, Drizzle, D1(SQLite). 컨테이너 실행은 .wrangler/state에 데이터를 보관하며 classroom-main 학교 클러스터에서 PVC를 연결합니다. 프론트는 React/Vite 정적 사이트로 따로 빌드·배포합니다.
