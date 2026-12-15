@@ -5,4 +5,4 @@ resources:
   - app.yaml
 images:
   - name: docker.minq.live/team8/idea-support-server
-    digest: sha256:b34751e9d75f76e42afbca6e3714db60394d5da027b3f79c9ffc286368ef249f
+    digest: sha256:a4a99689e15d3da693304f59be4dadfb45cabfaf634753c2efecdcb08ceddc1c
