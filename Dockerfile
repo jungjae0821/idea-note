@@ -1,6 +1,6 @@
 FROM node:22-bookworm AS frontend
 ARG FRONTEND_BASE=/
-ARG FRONTEND_REVISION=d0a8ea6e49d1d85adec5d51c5d52ace5448bacee
+ARG FRONTEND_REVISION=cfceaa3da4eff1d51b302a100df2b26b19bebbd3
 WORKDIR /frontend
 RUN git init --quiet \
     && git fetch --quiet --depth=1 https://github.com/jungjae0821/idea-note-frontend.git "$FRONTEND_REVISION" \

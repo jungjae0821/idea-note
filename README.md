@@ -35,7 +35,7 @@ npm.cmd run dev
 | GET /common/health | DB SELECT 1 검사. status=ok / database=up |
 | GET /common/deploy-demo | 배포 버전과 Pod 이름 |
 
-Gemini 키는 요청마다 전달하고 서버에 저장하지 않습니다. API 사용 시 동일 출처의 리버스 프록시를 사용합니다. 프론트의 기존 기기 기록은 IndexedDB에 유지되며, 서버 CRUD와는 별도입니다.
+Gemini 키는 요청마다 전달하고 서버에 저장하지 않습니다. API 사용 시 동일 출처의 리버스 프록시를 사용합니다. 프론트의 기록은 IndexedDB에 보관합니다. 서버 CRUD는 설정의 ‘서버 백업’에서 사용자가 누를 때만 쓰며, 백업 코드가 x-client-id입니다.
 
 ## 검증과 배포
 
