@@ -23,7 +23,6 @@ concurrency:
 env:
   REGISTRY_HOST: docker.minq.live
   REGISTRY_NAMESPACE: team8
-  IMAGE_NAME: idea-support-server
 
 jobs:
   test:
@@ -37,7 +36,23 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:ci
+      - name: Upload test report
+        id: test-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Show test report
+        if: always()
+        env:
+          REPORT_URL: ${{ steps.test-report.outputs.artifact-url }}
+        run: python3 scripts/ci-test-summary.py
 
   build_and_push:
     name: Build and Push Docker Image
@@ -64,17 +79,18 @@ jobs:
 
       - name: Build and Push Image
         env:
-          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main-${{ github.sha }}
-          MAIN_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main
+          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/idea-support-server:main-${{ github.sha }}
+          MAIN_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/idea-support-server:main
         run: |
           set -euo pipefail
-          docker build -t "$CONTAINER_IMAGE" -t "$MAIN_IMAGE" .
+          docker build --build-arg FRONTEND_BASE=/ \
+            -t "$CONTAINER_IMAGE" -t "$MAIN_IMAGE" .
           docker push "$CONTAINER_IMAGE"
           docker push "$MAIN_IMAGE"
 
       - name: Record deployed image digest in Git
         env:
-          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/${{ env.IMAGE_NAME }}:main-${{ github.sha }}
+          CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/idea-support-server:main-${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
