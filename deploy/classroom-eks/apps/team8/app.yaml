@@ -68,7 +68,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: app
-          image: 950177940921.dkr.ecr.ap-southeast-2.amazonaws.com/idea-support-server8:latest
+          image: docker.minq.live/team8/idea-support-server:main
           ports:
             - name: http
               containerPort: 8080
