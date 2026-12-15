@@ -20,6 +20,7 @@ const args = [
   "--test-reporter-destination=stdout",
   `--test-reporter-destination=${junitPath}`,
   "tests/core.test.mjs",
+  "tests/ideas-db.test.mjs",
 ];
 
 const exitCode = await new Promise((resolveExit) => {
