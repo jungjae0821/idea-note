@@ -35,7 +35,7 @@ npm.cmd run dev
 | GET /common/health | DB SELECT 1 검사. status=ok / database=up |
 | GET /common/deploy-demo | 배포 버전과 Pod 이름 |
 
-Gemini 키는 요청마다 전달하고 서버에 저장하지 않습니다. 구글 로그인용 Firebase 웹 API 키는 코드에 두지 않고 GitHub Secret `FIREBASE_API_KEY`로 등록해 이미지 빌드 때 넣습니다. API 사용 시 동일 출처의 리버스 프록시를 사용합니다. 프론트의 기록은 IndexedDB에 보관합니다. 서버 CRUD는 설정의 ‘서버 백업’에서 사용자가 누를 때만 쓰며, 백업 코드가 x-client-id입니다.
+Gemini 키는 요청마다 전달하고 서버에 저장하지 않습니다. 구글 로그인용 Firebase 웹 API 키는 코드에 두지 않고 GitHub Secret `FIREBASE_API_KEY`로 등록해 이미지 빌드 때 넣습니다. 키를 바꾸면 Actions에서 Dev Registry(dev)와 Deploy(main)를 수동 실행해 다시 배포합니다. API 사용 시 동일 출처의 리버스 프록시를 사용합니다. 프론트의 기록은 IndexedDB에 보관합니다. 서버 CRUD는 설정의 ‘서버 백업’에서 사용자가 누를 때만 쓰며, 백업 코드가 x-client-id입니다.
 
 ## 검증과 배포
 
