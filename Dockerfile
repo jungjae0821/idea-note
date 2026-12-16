@@ -1,12 +1,15 @@
 FROM node:22-bookworm AS frontend
 ARG FRONTEND_BASE=/
-ARG FRONTEND_REVISION=cfceaa3da4eff1d51b302a100df2b26b19bebbd3
+ARG FRONTEND_REVISION=7f0e57063ebf6b0e8036d9d2ec0454327497a300
 WORKDIR /frontend
 RUN git init --quiet \
     && git fetch --quiet --depth=1 https://github.com/jungjae0821/idea-note-frontend.git "$FRONTEND_REVISION" \
     && git checkout --quiet --detach FETCH_HEAD
-RUN npm ci --no-audit --no-fund \
-    && VITE_BASE_PATH="$FRONTEND_BASE" npm run build
+RUN npm ci --no-audit --no-fund
+# Firebase 웹 API 키는 저장소·빌드 인자·이미지 레이어에 남기지 않고 BuildKit secret으로만 받는다.
+RUN --mount=type=secret,id=firebase_api_key \
+    VITE_FIREBASE_API_KEY="$(cat /run/secrets/firebase_api_key 2>/dev/null || true)" \
+    VITE_BASE_PATH="$FRONTEND_BASE" npm run build
 
 FROM node:22-bookworm-slim
 

@@ -76,12 +76,15 @@ jobs:
           set -euo pipefail
           printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY_HOST" --username "$REGISTRY_USER" --password-stdin
       - name: Build and push dev image
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$FIREBASE_API_KEY"
           prefix="$REGISTRY_NAMESPACE"
           if [[ "$prefix" == team ]]; then prefix=example; fi
-          docker build --build-arg "FRONTEND_BASE=/$prefix/" --tag "$CONTAINER_IMAGE" --tag "$IMAGE_REPOSITORY:latest" .
+          docker build --build-arg "FRONTEND_BASE=/$prefix/" --secret id=firebase_api_key,env=FIREBASE_API_KEY --tag "$CONTAINER_IMAGE" --tag "$IMAGE_REPOSITORY:latest" .
           docker run --detach --name team-app-check --publish 127.0.0.1:18080:8080 "$CONTAINER_IMAGE"
           trap 'docker rm -f team-app-check >/dev/null' EXIT
           curl --silent --show-error --fail --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:18080/common/health | jq -e '.status == "ok" and .database == "up"'
