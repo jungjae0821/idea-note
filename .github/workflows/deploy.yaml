@@ -81,9 +81,12 @@ jobs:
         env:
           CONTAINER_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/idea-support-server:main-${{ github.sha }}
           MAIN_IMAGE: ${{ env.REGISTRY_HOST }}/${{ env.REGISTRY_NAMESPACE }}/idea-support-server:main
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: |
           set -euo pipefail
+          test -n "$FIREBASE_API_KEY"
           docker build --build-arg FRONTEND_BASE=/ \
+            --secret id=firebase_api_key,env=FIREBASE_API_KEY \
             -t "$CONTAINER_IMAGE" -t "$MAIN_IMAGE" .
           docker push "$CONTAINER_IMAGE"
           docker push "$MAIN_IMAGE"
