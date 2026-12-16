@@ -18,6 +18,8 @@ spec:
       kind: PersistentVolumeClaim
     - group: apps
       kind: Deployment
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
     - group: rbac.authorization.k8s.io
       kind: Role
     - group: rbac.authorization.k8s.io
